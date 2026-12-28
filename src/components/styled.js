@@ -15,7 +15,16 @@ const defaultThemeObj = {
         accent: '#FF6B6B',       // Coral red for highlights
         accentLight: '#FF8787',  // Lighter coral for hover states
         
+        // Page surfaces (homepage redesign)
+        bg: '#121212',
+        surface: '#1A1A1A',
+        surfaceRaised: '#242424',
+        border: '#262626',
+        borderStrong: '#3A3A3A',
+
         // Text colors
+        textMuted: '#A8A8A8',     // 8:1 on bg; labels and secondary links
+        textSecondary: '#C8C8C8', // body copy on bg
         text: '#333333',         // Dark gray for main text
         textLight: '#ffffff'      // White text for dark backgrounds
     },

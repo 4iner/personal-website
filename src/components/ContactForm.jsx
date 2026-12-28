@@ -176,7 +176,7 @@ const ContactForm = () => {
   };
 
   return (
-    <FormContainer>
+    <FormContainer id="contact">
       <h2>Get in Touch</h2>
       <Form onSubmit={handleSubmit}>
         <Label htmlFor="contact-name">Name</Label>
