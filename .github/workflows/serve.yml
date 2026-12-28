@@ -34,11 +34,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: site
-          # gatsby-plugin-s3 deploy reads its settings from .cache/s3.*.json, written at build time
-          path: |
-            public
-            .cache/s3.*.json
-          include-hidden-files: true
+          path: public
           retention-days: 1
 
   deploy:
@@ -54,19 +50,11 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-
-      - name: Install Project Dependencies
-        run: npm ci
-
       - name: Download build output
         uses: actions/download-artifact@v4
         with:
           name: site
+          path: public
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -75,7 +63,7 @@ jobs:
           aws-region: us-east-1
 
       - name: Deploy to S3
-        run: npm run deploy -- --yes
+        run: bash scripts/deploy.sh
 
       - name: Invalidate CloudFront Cache
         run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CFDistributionId }} --paths "/*"

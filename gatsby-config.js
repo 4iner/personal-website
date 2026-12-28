@@ -35,11 +35,5 @@ module.exports = {
     // Default precache only covers the app shell; HTML and page data are fetched
     // network-first, so visitors see new deploys instead of a stale cached copy.
     `gatsby-plugin-offline`,
-    {
-      resolve: `gatsby-plugin-s3`,
-      options: {
-        bucketName: "mameen-personal-website",
-      },
-    },
   ],
 }
