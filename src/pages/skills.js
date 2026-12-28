@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import Layout from '../components/Layout';
+import Seo from '../components/seo';
 import SkillCard from '../components/SkillCard';
 import styled from '../components/styled';
 
@@ -17,55 +18,55 @@ const PageTitle = styled('h1')`
 const skills = [
     { 
         name: 'Java', 
-        description: `<ul style="margin: 0; padding-left: 20px; list-style-type: disc; line-height: 1.6;">
-<li style="margin-bottom: 8px">Enterprise development with Spring Boot and GraphQL APIs</li>
-<li style="margin-bottom: 8px">Built data archiving solutions and customer management systems</li>
-<li style="margin-bottom: 8px">Developed secure, high-performance backend services</li>
-<li>Experience with microservices architecture and integration pipelines</li>
-</ul>`
+        points: [
+            'Enterprise development with Spring Boot and GraphQL APIs',
+            'Built data archiving solutions and customer management systems',
+            'Developed secure, high-performance backend services',
+            'Experience with microservices architecture and integration pipelines',
+        ]
     },
     { 
         name: 'React', 
-        description: `<ul style="margin: 0; padding-left: 20px; list-style-type: disc; line-height: 1.6;">
-<li style="margin-bottom: 8px">Frontend development with React and Redux</li>
-<li style="margin-bottom: 8px">Built real-time dashboards and modern user interfaces</li>
-<li style="margin-bottom: 8px">Complex state management for enterprise applications</li>
-<li>Implemented responsive designs and interactive features</li>
-</ul>`
+        points: [
+            'Frontend development with React and Redux',
+            'Built real-time dashboards and modern user interfaces',
+            'Complex state management for enterprise applications',
+            'Implemented responsive designs and interactive features',
+        ]
     },
     { 
         name: 'Python', 
-        description: `<ul style="margin: 0; padding-left: 20px; list-style-type: disc; line-height: 1.6;">
-<li style="margin-bottom: 8px">Created automated testing frameworks and CLI tools</li>
-<li style="margin-bottom: 8px">Developed integration tests and data processing pipelines</li>
-</ul>`
+        points: [
+            'Created automated testing frameworks and CLI tools',
+            'Developed integration tests and data processing pipelines',
+        ]
     },
     { 
         name: 'Cloud & DevOps', 
-        description: `<ul style="margin: 0; padding-left: 20px; list-style-type: disc; line-height: 1.6;">
-<li style="margin-bottom: 8px">AWS infrastructure management and deployment</li>
-<li style="margin-bottom: 8px">Kubernetes orchestration and Helm chart development</li>
-<li style="margin-bottom: 8px">Implemented backup and recovery procedures</li>
-<li>High availability system design and maintenance</li>
-</ul>`
+        points: [
+            'AWS infrastructure management and deployment',
+            'Kubernetes orchestration and Helm chart development',
+            'Implemented backup and recovery procedures',
+            'High availability system design and maintenance',
+        ]
     },
     { 
         name: 'C# & .NET', 
-        description: `<ul style="margin: 0; padding-left: 20px; list-style-type: disc; line-height: 1.6;">
-<li style="margin-bottom: 8px">Full-stack development with ASP.NET Core</li>
-<li style="margin-bottom: 8px">Built WPF applications using MVVM pattern</li>
-<li style="margin-bottom: 8px">Developed real-time log viewing systems</li>
-<li>Improved a record linkage software with additional features and bug fixes</li>
-</ul>`
+        points: [
+            'Full-stack development with ASP.NET Core',
+            'Built WPF applications using MVVM pattern',
+            'Developed real-time log viewing systems',
+            'Improved a record linkage software with additional features and bug fixes',
+        ]
     },
     { 
         name: 'Integration', 
-        description: `<ul style="margin: 0; padding-left: 20px; list-style-type: disc; line-height: 1.6;">
-<li style="margin-bottom: 8px">HR system integrations and iPaaS solutions</li>
-<li style="margin-bottom: 8px">Experience with ADP, Oracle HCM, and BambooHR</li>
-<li style="margin-bottom: 8px">Apache NiFi and data pipeline development</li>
-<li>Groovy scripting and real-time data synchronization</li>
-</ul>`
+        points: [
+            'HR system integrations and iPaaS solutions',
+            'Experience with ADP, Oracle HCM, and BambooHR',
+            'Apache NiFi and data pipeline development',
+            'Groovy scripting and real-time data synchronization',
+        ]
     }
 ];
 
@@ -81,6 +82,17 @@ function Carousel() {
     const [carouselRadius, setCarouselRadius] = useState(5);
     const touchStartTime = useRef(0);
     const touchStartPos = useRef(null);
+    const reducedMotion = useRef(false);
+
+    React.useEffect(() => {
+        const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+        reducedMotion.current = query.matches;
+        const onChange = e => {
+            reducedMotion.current = e.matches;
+        };
+        query.addEventListener('change', onChange);
+        return () => query.removeEventListener('change', onChange);
+    }, []);
 
     // Update radius based on screen width
     React.useEffect(() => {
@@ -104,7 +116,7 @@ function Carousel() {
             if (Math.abs(dragVelocity.current) > 0.0001) {
                 dragVelocity.current *= 0.98;
                 groupRef.current.rotation.y += dragVelocity.current;
-            } else {
+            } else if (!reducedMotion.current) {
                 dragVelocity.current = 0;
                 groupRef.current.rotation.y += 0.001 * lastDragDirection.current;
                 
@@ -200,14 +212,6 @@ function Carousel() {
         dragVelocity.current = deltaX * 0.002; // Adjusted momentum
     };
 
-    React.useEffect(() => {
-        // Prevent default touch behavior on the canvas
-        const canvas = document.querySelector('canvas');
-        if (canvas) {
-            canvas.style.touchAction = 'none';
-        }
-    }, []);
-
     const handleClick = (skill, index) => {
         // Only check drag distance if we were actually dragging
         if (isDragging.current) {
@@ -289,10 +293,13 @@ function Carousel() {
                             fontSize: '18px',
                             color: '#fff'
                         }}>{activeSkill.name}</h3>
-                        <div 
-                            style={{ margin: '0' }}
-                            dangerouslySetInnerHTML={{ __html: activeSkill.description }}
-                        />
+                        <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.6 }}>
+                            {activeSkill.points.map(point => (
+                                <li key={point} style={{ marginBottom: '8px' }}>
+                                    {point}
+                                </li>
+                            ))}
+                        </ul>
                         <div style={{ textAlign: 'center', marginTop: '15px' }}>
                             <button 
                                 onClick={() => {
@@ -314,6 +321,29 @@ function Carousel() {
             )}
         </group>
     );
+}
+
+const SkillList = styled('details')`
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px 20px;
+    color: ${props => props.theme.color.textLight};
+
+    summary {
+        cursor: pointer;
+        text-align: center;
+        opacity: 0.8;
+    }
+
+    h2 {
+        color: ${props => props.theme.color.accent};
+        font-size: 1.2rem;
+        margin: 1rem 0 0.5rem;
+    }
+`;
+
+export function Head({ location }) {
+    return <Seo title="Skills" pathname={location.pathname} />;
 }
 
 const SkillsPage = () => (
@@ -355,7 +385,9 @@ const SkillsPage = () => (
                 style={{
                     width: '100%',
                     height: '100%',
+                    touchAction: 'none',
                 }}
+                aria-hidden="true"
                 gl={{ alpha: true }}
             >
                 <ambientLight intensity={0.5} />
@@ -363,6 +395,19 @@ const SkillsPage = () => (
                 <Carousel />
             </Canvas>
         </div>
+        <SkillList>
+            <summary>View skills as a list</summary>
+            {skills.map(skill => (
+                <section key={skill.name}>
+                    <h2>{skill.name}</h2>
+                    <ul>
+                        {skill.points.map(point => (
+                            <li key={point}>{point}</li>
+                        ))}
+                    </ul>
+                </section>
+            ))}
+        </SkillList>
     </Layout>
 );
 

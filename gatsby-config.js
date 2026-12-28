@@ -23,7 +23,7 @@ module.exports = {
         short_name: `Portfolio`,
         start_url: `/`,
         background_color: `#1a1a1a`,
-        theme_color: `#8A2BE2`,
+        theme_color: `#FF6B6B`,
         display: `minimal-ui`,
         icon: `static/favicon.svg`,
         icon_options: {
@@ -32,14 +32,9 @@ module.exports = {
         cache_busting_mode: 'none',
       },
     },
-    {
-      resolve: 'gatsby-plugin-offline',
-      options: {
-        workboxConfig: {
-          globPatterns: ['**/*'],
-        },
-      },
-    },
+    // Default precache only covers the app shell; HTML and page data are fetched
+    // network-first, so visitors see new deploys instead of a stale cached copy.
+    `gatsby-plugin-offline`,
     {
       resolve: `gatsby-plugin-s3`,
       options: {

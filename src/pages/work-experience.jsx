@@ -28,8 +28,8 @@ const ExperienceList = styled('div')`
     gap: 0;
 `;
 
-export function Head() {
-    return <Seo title="Work Experience" />
+export function Head({ location }) {
+    return <Seo title="Work Experience" pathname={location.pathname} />
 }
 
 const WorkExperiencePage = () => {
@@ -127,4 +127,4 @@ const WorkExperiencePage = () => {
     );
 };
 
-export default React.memo(WorkExperiencePage);
+export default WorkExperiencePage;

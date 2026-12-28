@@ -47,15 +47,4 @@ const defaultTheme = createTheme(defaultThemeObj);
 
 const styled = createStyled({ defaultTheme: defaultTheme });
 
-const textSize = size => {
-    const smallWindow = window.innerWidth <= 760;
-    if (smallWindow) {
-        return defaultTheme.size.text[size];
-    } else {
-        return defaultTheme.size.text[size] * 2;
-    }
-};
-
-styled.textSize = textSize;
-
 export default styled;

@@ -3,8 +3,8 @@ import * as React from "react"
 import Layout from "../components/Layout"
 import Seo from "../components/seo"
 
-export function Head() {
-  return <Seo title="404: Not found" />
+export function Head({ location }) {
+  return <Seo title="404: Not found" pathname={location.pathname} />
 }
 
 const NotFoundPage = () => (

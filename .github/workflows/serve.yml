@@ -4,12 +4,12 @@ on:
   push:
     branches:
       - main
+  pull_request:
 
 jobs:
-  build-and-deploy:
-    name: Build and deploy Gatsby site
+  build:
+    name: Lint and build
     runs-on: ubuntu-latest
-    environment: production
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -17,30 +17,65 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install Project Dependencies
         run: npm ci
 
-      - name: Install Gatsby CLI
-        run: npm install -g gatsby-cli@5.16.0
+      - name: Lint
+        run: npm run lint
 
       - name: Build
-        run: NODE_OPTIONS=--max_old_space_size=8192 gatsby build
+        run: npm run build
+
+      - name: Upload build output
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          # gatsby-plugin-s3 deploy reads its settings from .cache/s3.*.json, written at build time
+          path: |
+            public
+            .cache/s3.*.json
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    name: Deploy to S3 and CloudFront
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write # lets the job request a short-lived AWS token via OIDC
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install Project Dependencies
+        run: npm ci
+
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: site
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: us-east-1
 
       - name: Deploy to S3
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        run: npm run deploy
+        run: npm run deploy -- --yes
 
       - name: Invalidate CloudFront Cache
         run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CFDistributionId }} --paths "/*"

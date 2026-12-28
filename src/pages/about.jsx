@@ -3,6 +3,7 @@ import styled from '../components/styled';
 import Layout from '../components/Layout';
 import Seo from '../components/seo';
 import ContactForm from '../components/ContactForm';
+import { StaticImage } from 'gatsby-plugin-image';
 
 const AboutContainer = styled('div')`
   max-width: var(--size-content);
@@ -25,7 +26,7 @@ const ProfileImageWrapper = styled('div')`
       transform: translateX(-80%) translateY(-3px) rotate(3deg);
     }
 
-    img {
+    .profile-image {
       box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.7);
     }
   }
@@ -59,12 +60,13 @@ const ProfileImageWrapper = styled('div')`
   }
 `;
 
-const ProfileImage = styled('img')`
+const ProfileImage = styled('div')`
   width: 100%;
+  overflow: hidden;
+  /* Safari ignores border-radius clipping on transformed children without this */
+  isolation: isolate;
   height: 100%;
   border-radius: 50%;
-  object-fit: cover;
-  object-position: center 20%;
   border: 4px solid ${props => props.theme.color.accent};
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
   transition: box-shadow 0.3s ease;
@@ -175,8 +177,8 @@ const SkillTag = styled('span')`
   border: 1px solid ${props => props.theme.color.accent}40;
 `;
 
-export function Head() {
-  return <Seo title="About Me" />
+export function Head({ location }) {
+  return <Seo title="About Me" pathname={location.pathname} />
 }
 
 const AboutPage = () => {
@@ -191,7 +193,16 @@ const AboutPage = () => {
             </p>
           </HeroContent>
           <ProfileImageWrapper>
-            <ProfileImage src="/me.jpg" alt="Profile picture" />
+            <ProfileImage className="profile-image">
+              <StaticImage
+                src="../images/me.jpg"
+                alt="Mustafa Ameen"
+                width={280}
+                height={280}
+                objectPosition="center 20%"
+                style={{ width: '100%', height: '100%' }}
+              />
+            </ProfileImage>
           </ProfileImageWrapper>
         </HeroSection>
 

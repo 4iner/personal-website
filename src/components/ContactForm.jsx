@@ -93,6 +93,21 @@ const Button = styled('button')`
   }
 `;
 
+// Visually hidden but read by screen readers.
+const Label = styled('label')`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+`;
+
+// Spam trap: hidden from people, filled in by bots. Formspree drops submissions with _gotcha set.
+const Honeypot = styled('input')`
+  display: none;
+`;
+
 const Message = styled('div')`
   text-align: center;
   padding: 10px;
@@ -116,7 +131,8 @@ const ContactForm = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    message: ''
+    message: '',
+    _gotcha: ''
   });
   const [status, setStatus] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -130,14 +146,15 @@ const ContactForm = () => {
       const response = await fetch('https://formspree.io/f/mvgkpgoq', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
         },
         body: JSON.stringify(formData)
       });
 
       if (response.ok) {
         setStatus({ type: 'success', message: 'Message sent successfully!' });
-        setFormData({ name: '', email: '', message: '' });
+        setFormData({ name: '', email: '', message: '', _gotcha: '' });
       } else {
         throw new Error('Failed to send message');
       }
@@ -162,34 +179,51 @@ const ContactForm = () => {
     <FormContainer>
       <h2>Get in Touch</h2>
       <Form onSubmit={handleSubmit}>
+        <Label htmlFor="contact-name">Name</Label>
         <Input
+          id="contact-name"
           type="text"
           name="name"
+          autoComplete="name"
           placeholder="Your Name"
           value={formData.name}
           onChange={handleChange}
           required
         />
+        <Label htmlFor="contact-email">Email</Label>
         <Input
+          id="contact-email"
           type="email"
           name="email"
+          autoComplete="email"
           placeholder="Your Email"
           value={formData.email}
           onChange={handleChange}
           required
         />
+        <Label htmlFor="contact-message">Message</Label>
         <TextArea
+          id="contact-message"
           name="message"
           placeholder="Your Message"
           value={formData.message}
           onChange={handleChange}
           required
         />
+        <Honeypot
+          type="text"
+          name="_gotcha"
+          tabIndex={-1}
+          autoComplete="off"
+          value={formData._gotcha}
+          onChange={handleChange}
+          aria-hidden="true"
+        />
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Sending...' : 'Send Message'}
         </Button>
         {status && (
-          <Message type={status.type}>
+          <Message type={status.type} role="status">
             {status.message}
           </Message>
         )}

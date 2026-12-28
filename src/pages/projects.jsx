@@ -28,8 +28,8 @@ const ProjectList = styled('div')`
     gap: 0;
 `;
 
-export function Head() {
-    return <Seo title="Projects" />
+export function Head({ location }) {
+    return <Seo title="Projects" pathname={location.pathname} />
 }
 
 const ProjectsPage = () => {
@@ -71,4 +71,4 @@ const ProjectsPage = () => {
     );
 };
 
-export default React.memo(ProjectsPage);
+export default ProjectsPage;

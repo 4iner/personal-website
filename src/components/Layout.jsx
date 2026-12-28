@@ -71,14 +71,6 @@ const StyledLayout = styled('div')`
         }
     }
 
-    footer {
-        margin-top: var(--space-5);
-        font-size: var(--font-sm);
-        color: #999;
-        text-align: center;
-        position: relative;
-        z-index: 1;
-    }
 `;
 
 const Main = styled('main')`
@@ -106,7 +98,6 @@ const Layout = ({ children }) => {
             <Header siteTitle={data.site.siteMetadata?.title || `Title`} />
             <div className="content-wrapper">
                 <Main>{children}</Main>
-                <footer></footer>
             </div>
         </StyledLayout>
     );
@@ -116,4 +107,4 @@ Layout.propTypes = {
     children: PropTypes.node.isRequired,
 };
 
-export default React.memo(Layout); // Memoize the Layout component
+export default Layout;
