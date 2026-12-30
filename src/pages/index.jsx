@@ -1,11 +1,25 @@
 import * as React from 'react';
-import { Link } from 'gatsby';
 import { StaticImage } from 'gatsby-plugin-image';
 import Layout from '../components/Layout';
 import Seo from '../components/seo';
 import styled from '../components/styled';
-
-const MOBILE = props => `@media (max-width: ${props.theme.size.mobile.breakpoint})`;
+import {
+    MOBILE,
+    pageColumn,
+    external,
+    ButtonLink,
+    ButtonRoute,
+    MutedLink,
+    AccentLink,
+    AccentRoute,
+    ExternalIcon,
+    DownloadIcon,
+    TagList,
+    Section,
+} from '../components/ui';
+import experience from '../data/experience';
+import projects from '../data/projects';
+import skills from '../data/skills';
 
 const STATS = [
     { value: '2018', label: 'building software professionally' },
@@ -14,81 +28,9 @@ const STATS = [
     { value: '6× smaller', label: 'runner image after moving it from Windows to Linux' },
 ];
 
-const JOBS = [
-    {
-        period: 'Oct 2025 – Present',
-        company: 'Posterity Group',
-        role: 'Full-Stack Developer',
-        highlight:
-            'Moved the modelling runner from a Windows-only VM to Linux and built a web UI to run models in the cloud, cutting job times by about 40%.',
-    },
-    {
-        period: '2022 – 2025',
-        company: 'Superna',
-        role: 'Full-Stack Developer',
-        highlight:
-            'Shipped 21 features across the Java/GraphQL and React stack of GoldenCopy, and wrote its Python integration testing framework.',
-    },
-    {
-        period: '2020 – 2022',
-        company: 'Modulus Data',
-        role: 'Integration Developer & Consultant',
-        highlight:
-            'Built 30+ HR integrations across ADP, Oracle HCM and BambooHR, and a testing framework that saved about a week and a half per project.',
-    },
-    {
-        period: '2019',
-        company: 'Amdocs',
-        role: 'Software Engineering Intern',
-        highlight:
-            'Set up Kubernetes backup and recovery for a Spring Boot telecom platform and wrote its Helm charts.',
-    },
-];
-
-const PROJECTS = [
-    {
-        meta: '2020 · Freelance',
-        title: 'Clinic CRM',
-        summary:
-            'Patient and appointment management for a local clinic, with JWT auth and a static S3 frontend.',
-        tags: ['React', 'Spring Boot', 'SQL', 'AWS'],
-        cta: 'Live demo',
-        href: 'https://clinic-app.mufasa.ca',
-    },
-    {
-        meta: 'Ongoing',
-        title: 'This website',
-        summary:
-            'A place to practise component design and UX decisions from scratch. Deployed to S3 and CloudFront from CI.',
-        tags: ['Gatsby', 'React', 'AWS'],
-        cta: 'View source',
-        href: 'https://github.com/4iner/personal-website',
-    },
-    {
-        meta: 'Side project',
-        title: 'CrossPath',
-        summary:
-            'A grid puzzle game where numbered nodes expand until every cell is covered. Written on a 12-hour road trip.',
-        tags: ['Processing', 'Java'],
-        cta: 'Download',
-        href: 'https://github.com/4iner/CrossPath/releases/tag/initial',
-    },
-];
-
-const SKILLS = [
-    { group: 'Backend', items: 'Java, Spring Boot, GraphQL, NestJS, Go, C# / .NET' },
-    { group: 'Frontend', items: 'React, Redux, Next.js, responsive UI' },
-    { group: 'Cloud & DevOps', items: 'AWS, Docker, Kubernetes, Helm' },
-    { group: 'Data & integration', items: 'Python, SQL, Apache NiFi, Groovy, ADP, Oracle HCM' },
-];
-
-// Centered page column shared by every section.
-const pageColumn = `
-    max-width: var(--size-page);
-    margin: 0 auto;
-    padding-left: 24px;
-    padding-right: 24px;
-`;
+// The homepage timeline shows the four most recent roles; the Work page has them all.
+const JOBS = experience.slice(0, 4);
+const FEATURED = projects.filter(project => project.featured);
 
 const Hero = styled('section')`
     ${pageColumn}
@@ -190,55 +132,6 @@ const Hero = styled('section')`
     }
 `;
 
-const buttonCss = theme => `
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 0 22px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 16px;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-
-    &.primary {
-        background: ${theme.color.accent};
-        color: #141414;
-
-        &:hover {
-            background: ${theme.color.accentLight};
-            color: #141414;
-        }
-    }
-
-    &.secondary {
-        border: 1px solid ${theme.color.borderStrong};
-        color: ${theme.color.textLight};
-
-        &:hover {
-            border-color: ${theme.color.accent};
-            color: ${theme.color.textLight};
-        }
-    }
-`;
-
-const ButtonLink = styled('a')`
-    ${props => buttonCss(props.theme)}
-`;
-
-const ButtonRoute = styled(Link)`
-    ${props => buttonCss(props.theme)}
-`;
-
-const MutedLink = styled('a')`
-    color: ${props => props.theme.color.textMuted};
-    font-weight: 500;
-
-    &:hover {
-        color: ${props => props.theme.color.textLight};
-    }
-`;
-
 const Stats = styled('section')`
     border-top: 1px solid ${props => props.theme.color.border};
     border-bottom: 1px solid ${props => props.theme.color.border};
@@ -261,15 +154,6 @@ const Stats = styled('section')`
     /* Value above its label, while the markup keeps dt before dd. */
     dd {
         order: -1;
-    }
-
-    dt {
-        font-weight: 400;
-        font-size: 15px;
-        color: ${props => props.theme.color.textMuted};
-    }
-
-    dd {
         margin: 0;
         font-family: var(--font-display);
         font-size: 36px;
@@ -277,42 +161,11 @@ const Stats = styled('section')`
         letter-spacing: -0.02em;
         line-height: 1.3;
     }
-`;
 
-const Section = styled('section')`
-    ${pageColumn}
-    padding-top: 96px;
-
-    .section-head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 32px;
-    }
-
-    h2 {
-        margin: 0;
-        font-size: 36px;
-    }
-
-    .more {
+    dt {
+        font-weight: 400;
         font-size: 15px;
-        font-weight: 600;
-        color: ${props => props.theme.color.accent};
-
-        &:hover {
-            color: ${props => props.theme.color.accentLight};
-        }
-    }
-
-    ${MOBILE} {
-        padding-top: 64px;
-
-        h2 {
-            font-size: 28px;
-        }
+        color: ${props => props.theme.color.textMuted};
     }
 `;
 
@@ -401,33 +254,8 @@ const Cards = styled('div')`
         color: ${props => props.theme.color.textSecondary};
     }
 
-    ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    li {
-        margin: 0;
-        font-size: 13px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        background: ${props => props.theme.color.surfaceRaised};
-        color: ${props => props.theme.color.textSecondary};
-    }
-
-    .cta {
+    a {
         margin-top: 4px;
-        font-size: 15px;
-        font-weight: 600;
-        color: ${props => props.theme.color.accent};
-
-        &:hover {
-            color: ${props => props.theme.color.accentLight};
-        }
     }
 `;
 
@@ -512,43 +340,6 @@ const Contact = styled('section')`
     }
 `;
 
-const DownloadIcon = () => (
-    <svg
-        aria-hidden="true"
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round">
-        <path d="M12 3v12" />
-        <path d="M7 10l5 5 5-5" />
-        <path d="M5 21h14" />
-    </svg>
-);
-
-// Inline icon: the arrow character (U+2197) renders as a colour emoji on Windows.
-const ExternalIcon = () => (
-    <svg
-        aria-hidden="true"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{ marginLeft: 4, verticalAlign: '-1px' }}>
-        <path d="M7 17L17 7" />
-        <path d="M8 7h9v9" />
-    </svg>
-);
-
-const external = { target: '_blank', rel: 'noopener noreferrer' };
-
 export function Head({ location }) {
     return <Seo title="Home" pathname={location.pathname} />;
 }
@@ -610,9 +401,7 @@ const IndexPage = () => (
         <Section aria-labelledby="work-title">
             <div className="section-head">
                 <h2 id="work-title">Experience</h2>
-                <Link className="more" to="/work-experience/">
-                    Full work history →
-                </Link>
+                <AccentRoute to="/work-experience/">Full work history →</AccentRoute>
             </div>
             <Timeline>
                 {JOBS.map(job => (
@@ -633,24 +422,18 @@ const IndexPage = () => (
         <Section aria-labelledby="projects-title">
             <div className="section-head">
                 <h2 id="projects-title">Selected projects</h2>
-                <Link className="more" to="/projects/">
-                    All projects →
-                </Link>
+                <AccentRoute to="/projects/">All projects →</AccentRoute>
             </div>
             <Cards>
-                {PROJECTS.map(project => (
+                {FEATURED.map(project => (
                     <article key={project.title}>
                         <span className="meta">{project.meta}</span>
                         <h3>{project.title}</h3>
                         <p>{project.summary}</p>
-                        <ul aria-label="Built with">
-                            {project.tags.map(tag => (
-                                <li key={tag}>{tag}</li>
-                            ))}
-                        </ul>
-                        <a className="cta" href={project.href} {...external}>
-                            {project.cta} <ExternalIcon />
-                        </a>
+                        <TagList tags={project.tags} />
+                        <AccentLink href={project.links[0].href} {...external}>
+                            {project.links[0].label} <ExternalIcon />
+                        </AccentLink>
                     </article>
                 ))}
             </Cards>
@@ -659,12 +442,13 @@ const IndexPage = () => (
         <Section aria-labelledby="skills-title">
             <div className="section-head">
                 <h2 id="skills-title">What I work with</h2>
+                <AccentRoute to="/skills/">More on skills →</AccentRoute>
             </div>
             <SkillGroups>
-                {SKILLS.map(skill => (
+                {skills.map(skill => (
                     <div key={skill.group}>
                         <h3>{skill.group}</h3>
-                        <p>{skill.items}</p>
+                        <p>{skill.items.join(', ')}</p>
                     </div>
                 ))}
             </SkillGroups>

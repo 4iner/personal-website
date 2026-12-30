@@ -1,130 +1,137 @@
 import * as React from 'react';
 import Layout from '../components/Layout';
 import Seo from '../components/seo';
-import ExperienceItem from '../components/ExperienceItem';
 import styled from '../components/styled';
+import { MOBILE, pageColumn, ButtonLink, DownloadIcon, PageHeader, TagList } from '../components/ui';
+import experience from '../data/experience';
 
-const ExperienceContainer = styled('div')`
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 40px 24px;
+const Timeline = styled('ol')`
+    ${pageColumn}
+    list-style: none;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-bottom: 32px;
 
-    @media (max-width: ${props => props.theme.size.mobile.breakpoint}) {
-        padding: 24px 16px;
+    > li {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 40px;
+        margin: 0;
+        padding: 40px 0;
+        border-top: 1px solid ${props => props.theme.color.border};
+    }
+
+    .period {
+        flex: 0 0 180px;
+        font-size: 15px;
+        color: ${props => props.theme.color.textMuted};
+        padding-top: 4px;
+    }
+
+    .body {
+        flex: 1 1 560px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 12px;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 600;
+    }
+
+    .role {
+        font-size: 16px;
+        color: ${props => props.theme.color.textMuted};
+    }
+
+    .summary {
+        margin: 0;
+        color: ${props => props.theme.color.textSecondary};
+    }
+
+    .bullets {
+        margin: 0;
+        padding-left: 20px;
+        list-style: disc;
+        max-width: 720px;
+        color: ${props => props.theme.color.textSecondary};
+
+        li {
+            margin: 0 0 8px;
+            padding-left: 4px;
+        }
+
+        li::marker {
+            color: ${props => props.theme.color.accent};
+        }
+    }
+
+    ${MOBILE} {
+        > li {
+            padding: 32px 0;
+        }
+
+        h2 {
+            font-size: 22px;
+        }
     }
 `;
 
-const Title = styled('h1')`
-    color: ${props => props.theme.color.textLight};
-    margin-bottom: 32px;
-    font-size: 2rem;
-    letter-spacing: 0.5px;
-    text-align: center;
-`;
-
-const ExperienceList = styled('div')`
-    display: flex;
-    flex-direction: column;
-    gap: 0;
+const Footer = styled('div')`
+    ${pageColumn}
+    padding-top: 16px;
+    padding-bottom: 96px;
 `;
 
 export function Head({ location }) {
-    return <Seo title="Work Experience" pathname={location.pathname} />
+    return <Seo title="Work Experience" pathname={location.pathname} />;
 }
 
-const WorkExperiencePage = () => {
-    const experiences = React.useMemo(() => [
-        {
-            company: 'Posterity Group',
-            period: 'Oct 2025 - Present',
-            description: `Full-Stack Developer on an energy modelling platform. Stack: React/Next.js, NestJS, Go, Python/Marimo.
+const WorkExperiencePage = () => (
+    <Layout>
+        <PageHeader eyebrow="Work" title="Where I've worked">
+            Full-stack work since 2018, from data pipelines and HR integrations to enterprise backup and
+            energy modelling.
+        </PageHeader>
 
-<ul>
-<li>Migrated the legacy modelling runner from a Windows-only VM to Linux by removing VB-specific code; image size dropped from ~3 GB to ~500 MB</li>
+        <Timeline>
+            {experience.map(job => (
+                <li key={job.company}>
+                    <div className="period">{job.period}</div>
+                    <div className="body">
+                        <div className="title">
+                            <h2>{job.company}</h2>
+                            <span className="role">{job.role}</span>
+                        </div>
+                        <p className="summary">{job.summary}</p>
+                        <ul className="bullets">
+                            {job.bullets.map(bullet => (
+                                <li key={bullet}>{bullet}</li>
+                            ))}
+                        </ul>
+                        <TagList tags={job.stack} label="Stack" />
+                    </div>
+                </li>
+            ))}
+        </Timeline>
 
-<li>Built a web UI to run the modelling software on the cloud, cutting job times by ~40%. Previously it only ran on local Windows machines</li>
-
-<li>Built a graph UI for navigating energy systems; the previous workflow was entirely folder-based</li>
-
-<li>Work directly with colleagues who use the product and regularly ship changes based on their feedback</li>
-</ul>`
-        },
-        {
-            company: 'Superna',
-            period: '2022 - 2025',
-            description: `Full-Stack Developer on GoldenCopy, an enterprise data archiving and backup product. Java/GraphQL backend, React frontend, Python CLI.
-
-<ul>
-<li>Designed and shipped 21 features across the full stack</li>
-
-<li>Wrote a Python integration testing framework with 14+ test scenarios</li>
-
-<li>Found and fixed 50+ bugs across the stack</li>
-</ul>`
-        },
-        {
-            company: 'Modulus Data',
-            period: '2020 - 2022',
-            description: `Integration Developer and Consultant, building HR system integrations using iPaaS platforms and Groovy scripting.
-
-<ul>
-<li>Built 30+ integrations for clients across ADP, Oracle HCM, BambooHR, Greenhouse, and Predictive Index, covering real-time data sync, payroll journal balancing, and eliminating double data entry</li>
-
-<li>Designed a testing framework for one HR system that cut delivery time by about a week and a half per project</li>
-
-<li>Reviewed peers' Groovy code and trained new hires on the integration tooling</li>
-
-<li>Documented API behaviour and edge cases for each HR system we worked with</li>
-</ul>`
-        },
-        {
-            company: 'Amdocs',
-            period: '2019',
-            description: `Software Engineering Intern on a Spring Boot / React-Redux telecommunications platform.
-
-<ul>
-<li>Set up Kubernetes-based backup and recovery for the Spring Boot system</li>
-
-<li>Wrote Helm charts for all Kubernetes components</li>
-
-<li>Fixed data integrity issues introduced by a database migration on both the backend and the frontend</li>
-</ul>`
-        },
-        {
-            company: 'Statistics Canada',
-            period: '2018 - 2019',
-            description: `Junior Developer, split between building internal tooling and researching data pipeline technologies.
-
-<ul>
-<li>Built a real-time log viewer in ASP.NET Core (C#/JS) using AJAX partial view polling</li>
-
-<li>Added features to G-Link, a record linkage tool, in C# and WPF (MVVM)</li>
-
-<li>Researched Apache NiFi and Kylo by implementing them on a real use case, then presented findings to the team</li>
-
-<li>Wrote documentation on NiFi best practices, Hive vs. HBase, and SSL setup for future developers</li>
-</ul>`
-        }
-    ], []);
-
-    return (
-        <Layout>
-            <ExperienceContainer>
-                <Title>Work Experience</Title>
-                <ExperienceList>
-                    {experiences.map((experience, index) => (
-                        <ExperienceItem
-                            key={index}
-                            index={index}
-                            company={experience.company}
-                            period={experience.period}
-                            description={experience.description}
-                        />
-                    ))}
-                </ExperienceList>
-            </ExperienceContainer>
-        </Layout>
-    );
-};
+        <Footer>
+            <ButtonLink className="primary" href="/Resume.pdf" download>
+                <DownloadIcon />
+                Download resume
+            </ButtonLink>
+        </Footer>
+    </Layout>
+);
 
 export default WorkExperiencePage;

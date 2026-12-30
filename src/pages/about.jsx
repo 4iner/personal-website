@@ -1,257 +1,194 @@
-import React from 'react';
+import * as React from 'react';
+import { StaticImage } from 'gatsby-plugin-image';
 import styled from '../components/styled';
 import Layout from '../components/Layout';
 import Seo from '../components/seo';
 import ContactForm from '../components/ContactForm';
-import { StaticImage } from 'gatsby-plugin-image';
+import { MOBILE, pageColumn, AccentRoute } from '../components/ui';
 
-const AboutContainer = styled('div')`
-  max-width: var(--size-content);
-  margin: 0 auto;
-  padding: var(--space-4);
-`;
+const Intro = styled('header')`
+    ${pageColumn}
+    padding-top: 80px;
+    padding-bottom: 64px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px 56px;
 
-const ProfileImageWrapper = styled('div')`
-  position: relative;
-  width: 280px;
-  height: 280px;
-  transform: rotate(-3deg);
-  transition: transform 0.3s ease;
-
-  &:hover {
-    transform: translateY(-5px) rotate(-3deg);
-
-    &::after {
-      opacity: 1;
-      transform: translateX(-80%) translateY(-3px) rotate(3deg);
+    .copy {
+        flex: 999 1 480px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
     }
 
-    .profile-image {
-      box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.7);
-    }
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    width: 65px;
-    height: 26px;
-    background: url('/meme_sunglasses.jpg') no-repeat center;
-    background-size: contain;
-    mix-blend-mode: multiply;
-    top: 37%;
-    left: 50.5%;
-    transform: translateX(-80%) translateY(-30px) rotate(3deg);
-    opacity: 0;
-    transition: all 0.4s ease-out;
-    z-index: 10;
-    filter: contrast(1.2);
-  }
-
-  @media (max-width: ${props => props.theme.size.mobile.breakpoint}) {
-    width: 200px;
-    height: 200px;
-    margin: var(--space-4) 0;
-
-    &::after {
-      width: 45px;
-      height: 18px;
-    }
-  }
-`;
-
-const ProfileImage = styled('div')`
-  width: 100%;
-  overflow: hidden;
-  /* Safari ignores border-radius clipping on transformed children without this */
-  isolation: isolate;
-  height: 100%;
-  border-radius: 50%;
-  border: 4px solid ${props => props.theme.color.accent};
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-  transition: box-shadow 0.3s ease;
-`;
-
-const HeroSection = styled('section')`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-  margin-bottom: var(--space-5);
-
-  @media (max-width: ${props => props.theme.size.mobile.breakpoint}) {
-    flex-direction: column-reverse;
-    text-align: center;
-  }
-`;
-
-const HeroContent = styled('div')`
-  flex: 1;
-  
-  h1 {
-    font-size: 2.5rem;
-    margin-bottom: var(--space-4);
-    background: linear-gradient(120deg, ${props => props.theme.color.accent}, ${props => props.theme.color.textLight});
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  p {
-    font-size: 1.2rem;
-    color: ${props => props.theme.color.textLight}CC;
-    max-width: 600px;
-    line-height: 1.6;
-  }
-`;
-
-const ContentSection = styled('section')`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-5);
-  margin-bottom: var(--space-5);
-
-  @media (max-width: ${props => props.theme.size.mobile.breakpoint}) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const InfoCard = styled('div')`
-  background: ${props => props.theme.color.contrastPrimary}40;
-  border: 1px solid ${props => props.theme.color.accent}40;
-  border-radius: 12px;
-  padding: var(--space-4);
-  backdrop-filter: blur(8px);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-  }
-
-  h2 {
-    color: ${props => props.theme.color.accent};
-    margin-bottom: var(--space-3);
-    font-size: 1.5rem;
-  }
-
-  p {
-    color: ${props => props.theme.color.textLight}CC;
-    line-height: 1.6;
-    margin-bottom: var(--space-3);
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-
-    li {
-      color: ${props => props.theme.color.textLight}CC;
-      margin-bottom: var(--space-2);
-      display: flex;
-      align-items: center;
-
-      &:before {
-        content: "→";
+    .eyebrow {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
         color: ${props => props.theme.color.accent};
-        margin-right: var(--space-2);
-      }
     }
-  }
+
+    h1 {
+        margin: 0;
+        font-size: 52px;
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+    }
+
+    .lede {
+        margin: 0;
+        font-size: 19px;
+        line-height: 1.6;
+        color: ${props => props.theme.color.textSecondary};
+        max-width: 600px;
+    }
+
+    .photo-frame {
+        flex: 0 0 auto;
+        width: 240px;
+        height: 288px;
+        border-radius: 20px;
+        border: 1px solid ${props => props.theme.color.border};
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    ${MOBILE} {
+        padding-top: 48px;
+        padding-bottom: 40px;
+
+        h1 {
+            font-size: 38px;
+        }
+
+        .lede {
+            font-size: 17px;
+        }
+
+        .photo-frame {
+            order: -1;
+            width: 140px;
+            height: 168px;
+            border-radius: 16px;
+        }
+    }
 `;
 
-const SkillsGrid = styled('div')`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: var(--space-3);
-  margin-top: var(--space-3);
+const Details = styled('div')`
+    ${pageColumn}
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 56px;
+
+    section {
+        flex: 1 1 420px;
+        min-width: 0;
+        padding: 32px 0;
+        border-top: 1px solid ${props => props.theme.color.border};
+    }
+
+    h2 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    p {
+        margin: 0 0 12px;
+        color: ${props => props.theme.color.textSecondary};
+    }
+
+    ul {
+        margin: 0;
+        padding-left: 20px;
+        color: ${props => props.theme.color.textSecondary};
+
+        li {
+            margin: 0 0 6px;
+            padding-left: 4px;
+        }
+
+        li::marker {
+            color: ${props => props.theme.color.accent};
+        }
+    }
 `;
 
-const SkillTag = styled('span')`
-  background: ${props => props.theme.color.accent}20;
-  color: ${props => props.theme.color.textLight};
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 0.9rem;
-  text-align: center;
-  border: 1px solid ${props => props.theme.color.accent}40;
+const ContactSection = styled('div')`
+    ${pageColumn}
+    padding-top: 64px;
+    padding-bottom: 96px;
 `;
 
 export function Head({ location }) {
-  return <Seo title="About Me" pathname={location.pathname} />
+    return <Seo title="About Me" pathname={location.pathname} />;
 }
 
-const AboutPage = () => {
-  return (
+const AboutPage = () => (
     <Layout>
-      <AboutContainer>
-        <HeroSection>
-          <HeroContent>
-            <h1>About Me</h1>
-            <p>
-              Software developer based in Ottawa, working in the industry since 2018.
-            </p>
-          </HeroContent>
-          <ProfileImageWrapper>
-            <ProfileImage className="profile-image">
-              <StaticImage
-                src="../images/me.jpg"
-                alt="Mustafa Ameen"
-                width={280}
-                height={280}
-                objectPosition="center 20%"
-                style={{ width: '100%', height: '100%' }}
-              />
-            </ProfileImage>
-          </ProfileImageWrapper>
-        </HeroSection>
+        <Intro>
+            <div className="copy">
+                <p className="eyebrow">About</p>
+                <h1>Hi, I&apos;m Mustafa.</h1>
+                <p className="lede">
+                    A software developer based in Ottawa, working in the industry since 2018. Mostly
+                    full-stack, and happiest when I understand the problem before writing any code.
+                </p>
+            </div>
+            <div className="photo-frame">
+                <StaticImage
+                    src="../images/me.jpg"
+                    alt="Mustafa Ameen"
+                    width={240}
+                    height={288}
+                    objectPosition="center 20%"
+                    style={{ width: '100%', height: '100%' }}
+                />
+            </div>
+        </Intro>
 
-        <ContentSection>
-          <InfoCard>
-            <h2>Background</h2>
-            <p>
-              Studied Software Engineering at Carleton. Since then I've worked in
-              integrations consulting, enterprise backup software, telecom, and now
-              energy modelling. Mostly full-stack work across all of it.
-            </p>
-          </InfoCard>
+        <Details>
+            <section>
+                <h2>Background</h2>
+                <p>
+                    Studied Software Engineering at Carleton. Since then I&apos;ve worked in integrations
+                    consulting, enterprise backup software, telecom, and now energy modelling. Mostly
+                    full-stack work across all of it.
+                </p>
+                <AccentRoute to="/work-experience/">See my work history →</AccentRoute>
+            </section>
 
-          <InfoCard>
-            <h2>Technical Skills</h2>
-            <SkillsGrid>
-              <SkillTag>Java</SkillTag>
-              <SkillTag>React</SkillTag>
-              <SkillTag>REST APIs</SkillTag>
-              <SkillTag>Python</SkillTag>
-              <SkillTag>AWS</SkillTag>
-              <SkillTag>Docker</SkillTag>
-              <SkillTag>GraphQL</SkillTag>
-              <SkillTag>SQL DBs</SkillTag>
-            </SkillsGrid>
-          </InfoCard>
+            <section>
+                <h2>What I value</h2>
+                <p>
+                    Readable code and software that does what users actually expect. I ask a lot of
+                    questions before building something.
+                </p>
+                <AccentRoute to="/skills/">See what I work with →</AccentRoute>
+            </section>
 
-          <InfoCard>
-            <h2>Outside of Work</h2>
-            <ul>
-              <li>Skiing ⛷️</li>
-              <li>Teaching and mentoring 📖</li>
-              <li>Traveling 🌍</li>
-            </ul>
-          </InfoCard>
+            <section>
+                <h2>Education</h2>
+                <p>BSc, Software Engineering, Carleton University</p>
+            </section>
 
-          <InfoCard>
-            <h2>What I Value</h2>
-            <p>
-              Readable code and software that does what users actually expect.
-              I ask a lot of questions before building something.
-            </p>
-          </InfoCard>
-        </ContentSection>
+            <section>
+                <h2>Outside of work</h2>
+                <ul>
+                    <li>Skiing</li>
+                    <li>Teaching and mentoring</li>
+                    <li>Traveling</li>
+                </ul>
+            </section>
+        </Details>
 
-        <ContactForm />
-      </AboutContainer>
+        <ContactSection>
+            <ContactForm />
+        </ContactSection>
     </Layout>
-  );
-};
+);
 
-export default AboutPage; 
+export default AboutPage;

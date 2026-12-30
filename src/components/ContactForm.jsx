@@ -1,90 +1,110 @@
 import React, { useState } from 'react';
 import styled from './styled';
 
-const FormContainer = styled('div')`
-  background: ${props => props.theme.color.contrastPrimary}40;
-  border: 1px solid ${props => props.theme.color.accent}40;
-  border-radius: 12px;
-  padding: var(--space-4);
-  backdrop-filter: blur(8px);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  margin-top: var(--space-4);
+const FormContainer = styled('section')`
+  background: ${props => props.theme.color.surface};
+  border: 1px solid ${props => props.theme.color.border};
+  border-radius: 20px;
+  padding: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 56px;
 
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  .intro {
+    flex: 1 1 280px;
+    min-width: 0;
   }
 
   h2 {
-    color: ${props => props.theme.color.accent};
-    margin-bottom: var(--space-3);
-    font-size: 1.5rem;
-    text-align: center;
+    margin: 0 0 12px;
+    font-size: 36px;
+  }
+
+  .intro p {
+    margin: 0;
+    font-size: 17px;
+    color: ${props => props.theme.color.textSecondary};
+  }
+
+  @media (max-width: ${props => props.theme.size.mobile.breakpoint}) {
+    padding: 28px 20px;
+
+    h2 {
+      font-size: 28px;
+    }
   }
 `;
 
 const Form = styled('form')`
+  flex: 2 1 420px;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: 20px 16px;
+
+  .field {
+    flex: 1 1 220px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field.full {
+    flex-basis: 100%;
+  }
+`;
+
+const fieldCss = theme => `
+  background: ${theme.color.bg};
+  border: 1px solid ${theme.color.borderStrong};
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: ${theme.color.textLight};
+  font: inherit;
+  width: 100%;
+  transition: border-color 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: ${theme.color.accent};
+  }
+
+  &::placeholder {
+    color: ${theme.color.textMuted};
+  }
 `;
 
 const Input = styled('input')`
-  background: ${props => props.theme.color.contrastPrimary}20;
-  border: 1px solid ${props => props.theme.color.accent}40;
-  border-radius: 6px;
-  padding: 12px;
-  color: ${props => props.theme.color.textLight};
-  font-size: 1rem;
-  width: 100%;
-  transition: border-color 0.3s ease;
-
-  &:focus {
-    outline: none;
-    border-color: ${props => props.theme.color.accent};
-  }
-
-  &::placeholder {
-    color: ${props => props.theme.color.textLight}80;
-  }
+  ${props => fieldCss(props.theme)}
 `;
 
 const TextArea = styled('textarea')`
-  background: ${props => props.theme.color.contrastPrimary}20;
-  border: 1px solid ${props => props.theme.color.accent}40;
-  border-radius: 6px;
-  padding: 12px;
-  color: ${props => props.theme.color.textLight};
-  font-size: 1rem;
-  width: 100%;
-  min-height: 120px;
+  ${props => fieldCss(props.theme)}
+  min-height: 140px;
   resize: vertical;
-  transition: border-color 0.3s ease;
+`;
 
-  &:focus {
-    outline: none;
-    border-color: ${props => props.theme.color.accent};
-  }
-
-  &::placeholder {
-    color: ${props => props.theme.color.textLight}80;
-  }
+const Label = styled('label')`
+  font-size: 14px;
+  font-weight: 600;
+  color: ${props => props.theme.color.textSecondary};
 `;
 
 const Button = styled('button')`
-  background: linear-gradient(120deg, ${props => props.theme.color.accent}, ${props => props.theme.color.accent}CC);
-  color: ${props => props.theme.color.textLight};
+  min-height: 48px;
+  padding: 0 24px;
   border: none;
-  border-radius: 6px;
-  padding: 12px 24px;
-  font-size: 1rem;
+  border-radius: 10px;
+  background: ${props => props.theme.color.accent};
+  color: #141414;
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  align-self: center;
+  transition: background-color 0.15s ease;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    background: ${props => props.theme.color.accentLight};
   }
 
   &:disabled {
@@ -93,38 +113,28 @@ const Button = styled('button')`
   }
 `;
 
-// Visually hidden but read by screen readers.
-const Label = styled('label')`
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-`;
-
 // Spam trap: hidden from people, filled in by bots. Formspree drops submissions with _gotcha set.
 const Honeypot = styled('input')`
   display: none;
 `;
 
-const Message = styled('div')`
-  text-align: center;
-  padding: 10px;
-  border-radius: 6px;
-  margin-top: var(--space-3);
-  
-  ${props => props.type === 'success' && `
-    background: #28a74520;
-    color: #28a745;
-    border: 1px solid #28a745;
-  `}
-  
-  ${props => props.type === 'error' && `
-    background: #dc354520;
-    color: #dc3545;
-    border: 1px solid #dc3545;
-  `}
+const Message = styled('p')`
+  flex-basis: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  border: 1px solid;
+
+  &.success {
+    color: #7ED6A0;
+    background: #7ED6A014;
+  }
+
+  &.error {
+    color: #FF8A8A;
+    background: #FF8A8A14;
+  }
 `;
 
 const ContactForm = () => {
@@ -176,40 +186,46 @@ const ContactForm = () => {
   };
 
   return (
-    <FormContainer id="contact">
-      <h2>Get in Touch</h2>
+    <FormContainer id="contact" aria-labelledby="contact-heading">
+      <div className="intro">
+        <h2 id="contact-heading">Send me a message</h2>
+        <p>Have a role, a project or a question? Send it here and I will get back to you.</p>
+      </div>
       <Form onSubmit={handleSubmit}>
-        <Label htmlFor="contact-name">Name</Label>
-        <Input
-          id="contact-name"
-          type="text"
-          name="name"
-          autoComplete="name"
-          placeholder="Your Name"
-          value={formData.name}
-          onChange={handleChange}
-          required
-        />
-        <Label htmlFor="contact-email">Email</Label>
-        <Input
-          id="contact-email"
-          type="email"
-          name="email"
-          autoComplete="email"
-          placeholder="Your Email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
-        <Label htmlFor="contact-message">Message</Label>
-        <TextArea
-          id="contact-message"
-          name="message"
-          placeholder="Your Message"
-          value={formData.message}
-          onChange={handleChange}
-          required
-        />
+        <div className="field">
+          <Label htmlFor="contact-name">Name</Label>
+          <Input
+            id="contact-name"
+            type="text"
+            name="name"
+            autoComplete="name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="field">
+          <Label htmlFor="contact-email">Email</Label>
+          <Input
+            id="contact-email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="field full">
+          <Label htmlFor="contact-message">Message</Label>
+          <TextArea
+            id="contact-message"
+            name="message"
+            value={formData.message}
+            onChange={handleChange}
+            required
+          />
+        </div>
         <Honeypot
           type="text"
           name="_gotcha"
@@ -220,13 +236,11 @@ const ContactForm = () => {
           aria-hidden="true"
         />
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Sending...' : 'Send Message'}
+          {isSubmitting ? 'Sending…' : 'Send message'}
         </Button>
-        {status && (
-          <Message type={status.type} role="status">
-            {status.message}
-          </Message>
-        )}
+        <div role="status" style={{ flexBasis: '100%' }}>
+          {status && <Message className={status.type}>{status.message}</Message>}
+        </div>
       </Form>
     </FormContainer>
   );
